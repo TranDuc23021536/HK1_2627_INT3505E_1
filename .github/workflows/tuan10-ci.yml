@@ -1,0 +1,45 @@
+name: tuan10-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Tuan_10/bai1/**"
+      - ".github/workflows/tuan10-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+defaults:
+  run:
+    working-directory: Tuan_10/bai1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push image tagged with git SHA
+        run: |
+          IMG=ghcr.io/${GITHUB_REPOSITORY,,}/tuan10-api:${GITHUB_SHA}
+          docker build --build-arg GIT_SHA=${GITHUB_SHA} -t "$IMG" .
+          docker push "$IMG"
+          echo "Pushed $IMG"
