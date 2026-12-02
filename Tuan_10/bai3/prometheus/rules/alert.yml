@@ -1,0 +1,12 @@
+groups:
+  - name: flask-api
+    rules:
+      - alert: ApiP95High
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(flask_http_request_duration_seconds_bucket[1m]))) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency above 500 ms"
