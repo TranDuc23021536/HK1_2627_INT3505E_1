@@ -39,7 +39,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push image tagged with git SHA
         run: |
-          IMG=ghcr.io/${GITHUB_REPOSITORY,,}/tuan10-api:${GITHUB_SHA}
-          docker build --build-arg GIT_SHA=${GITHUB_SHA} -t "$IMG" .
+          IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tuan10-api:${GITHUB_SHA}
+          docker build --build-arg GIT_SHA=${GITHUB_SHA} --label org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY} -t "$IMG" .
           docker push "$IMG"
           echo "Pushed $IMG"
